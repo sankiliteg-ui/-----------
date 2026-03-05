@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mittar - Special Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#0a0015;overflow:hidden;width:100vw;height:100vh;}
+canvas{position:fixed;top:0;left:0;z-index:0;pointer-events:none;}
+
+/* PAGE 1 - GATE */
+#page1{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center, #1a0030 0%, #0a0015 100%);}
+.gate-container{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.gate-frame{position:relative;width:320px;height:480px;}
+.gate-left,.gate-right{position:absolute;top:0;height:100%;width:50%;background:linear-gradient(135deg,#2d0050,#8b00ff,#ff00ff,#00ffff,#8b00ff,#2d0050);background-size:200% 200%;animation:gateShimmer 3s ease infinite;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform 1.5s cubic-bezier(0.7,0,0.3,1);transform-origin:left center;box-shadow:0 0 40px rgba(139,0,255,0.8);}
+.gate-left{left:0;transform-origin:left center;border-radius:12px 0 0 12px;border:2px solid rgba(255,0,255,0.5);}
+.gate-right{right:0;transform-origin:right center;border-radius:0 12px 12px 0;border:2px solid rgba(0,255,255,0.5);}
+.gate-left.open{transform:perspective(800px) rotateY(-120deg);}
+.gate-right.open{transform:perspective(800px) rotateY(120deg);}
+.gate-ornament{color:rgba(255,255,255,0.9);font-size:60px;text-shadow:0 0 20px rgba(255,0,255,1),0 0 40px rgba(0,255,255,0.8);animation:spin3d 4s linear infinite;}
+.gate-title{position:absolute;bottom:-60px;left:50%;transform:translateX(-50%);text-align:center;width:300px;}
+.gate-title h1{font-size:28px;background:linear-gradient(90deg,#ff00ff,#00ffff,#ff00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:colorShift 2s linear infinite;text-shadow:none;font-weight:900;letter-spacing:3px;}
+.tap-hint{color:rgba(255,255,255,0.7);font-size:14px;margin-top:10px;animation:pulse 1.5s ease-in-out infinite;}
+.gate-stars{position:absolute;width:100%;height:100%;top:0;left:0;}
+.gate-star{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite;}
+@keyframes gateShimmer{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes spin3d{0%{transform:rotateY(0deg);}100%{transform:rotateY(360deg);}}
+@keyframes colorShift{0%{background-position:0%;}100%{background-position:200%;}}
+@keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(0);}50%{opacity:1;transform:scale(1);}}
+@keyframes floatIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.blink-border{position:absolute;inset:-3px;border-radius:14px;background:linear-gradient(90deg,#ff00ff,#00ffff,#ff00ff,#00ff88,#ff00ff);background-size:300%;animation:borderAnim 2s linear infinite;z-index:-1;filter:blur(2px);}
+@keyframes borderAnim{0%{background-position:0%;}100%{background-position:300%;}}
+
+/* 3D FLOATING PARTICLES */
+.particles-3d{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+
+/* PAGE 2 - GOOD MORNING */
+#page2{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9;background:radial-gradient(ellipse at 30% 30%,#ff006620 0%,#0a0015 60%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.morning-title{font-size:clamp(28px,8vw,60px);font-weight:900;text-align:center;line-height:1.1;margin-bottom:20px;animation:floatIn 1s ease forwards;}
+.morning-title .word1{background:linear-gradient(135deg,#ff6b6b,#ffd93d,#ff6b6b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:colorShift 3s linear infinite;display:block;font-size:0.8em;letter-spacing:5px;text-transform:uppercase;}
+.morning-title .word2{background:linear-gradient(135deg,#a8edea,#fed6e3,#a8edea);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:colorShift 2s linear infinite reverse;display:block;letter-spacing:2px;}
+.compliment-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:25px 30px;max-width:380px;width:100%;text-align:center;animation:floatIn 1.2s ease 0.3s both;position:relative;overflow:hidden;}
+.compliment-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,0,150,0.1),rgba(0,200,255,0.1));animation:glowPulse 3s ease infinite;}
+.compliment-emoji{font-size:50px;display:block;margin-bottom:10px;animation:bounce3d 2s ease-in-out infinite;}
+@keyframes bounce3d{0%,100%{transform:translateY(0) rotateZ(-5deg);}50%{transform:translateY(-15px) rotateZ(5deg);}}
+.compliment-text{font-size:clamp(14px,4vw,18px);color:#fff;line-height:1.6;font-style:italic;}
+.compliment-text .highlight{display:inline-block;padding:2px 8px;border-radius:20px;font-weight:700;font-style:normal;animation:glowPulse 2s ease infinite;}
+.h1{background:linear-gradient(90deg,#ff6b9d,#ff9a3c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.h2{background:linear-gradient(90deg,#a8edea,#fed6e3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.h3{background:linear-gradient(90deg,#ffd93d,#ff6b6b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.funny-badge{display:inline-block;background:linear-gradient(135deg,#ff6b9d,#a78bfa);color:#fff;padding:8px 20px;border-radius:50px;font-weight:700;font-size:14px;margin-top:15px;box-shadow:0 4px 20px rgba(255,107,157,0.4);animation:badgeFloat 3s ease-in-out infinite;}
+@keyframes badgeFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-8px) rotate(2deg);}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 10px rgba(255,0,150,0.3);}50%{box-shadow:0 0 30px rgba(255,0,150,0.6);}}
+.nav-btn{background:linear-gradient(135deg,#8b00ff,#ff00ff);color:#fff;border:none;padding:12px 30px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px;box-shadow:0 4px 20px rgba(139,0,255,0.5);transition:all 0.3s;animation:floatIn 1.5s ease 0.8s both;}
+.nav-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 8px 30px rgba(139,0,255,0.7);}
+.floating-hearts{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.heart{position:absolute;font-size:20px;animation:heartFloat var(--d) ease-in infinite;left:var(--x);}
+@keyframes heartFloat{0%{transform:translateY(100vh) rotate(0deg);opacity:1;}100%{transform:translateY(-20vh) rotate(360deg);opacity:0;}}
+.page2-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;}
+
+/* 3D LETTER EFFECT */
+.three-d-letter{display:inline-block;transition:transform 0.2s;transform-style:preserve-3d;}
+.three-d-letter:hover{transform:perspective(200px) rotateX(20deg) rotateY(20deg) scale(1.2);}
+
+/* PAGE 3 - CAMERA */
+#page3{position:fixed;top:0;left:0;width:100%;height:100%;z-index:8;background:#0a0015;display:none;flex-direction:column;align-items:center;justify-content:center;padding:15px;}
+.camera-title{font-size:clamp(20px,5vw,32px);font-weight:900;text-align:center;margin-bottom:15px;background:linear-gradient(90deg,#00ffff,#ff00ff,#00ffff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:colorShift 2s linear infinite;letter-spacing:3px;animation:floatIn 0.8s ease forwards;}
+.camera-wrapper{position:relative;width:100%;max-width:360px;}
+.cam-frame{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 0 30px rgba(0,255,255,0.3),0 0 60px rgba(255,0,255,0.2);}
+.cam-frame::before{content:'';position:absolute;inset:0;z-index:10;background:linear-gradient(45deg,transparent 40%,rgba(0,255,255,0.05) 50%,transparent 60%);animation:scanLine 3s linear infinite;}
+@keyframes scanLine{0%{background-position:0% 0%;}100%{background-position:0% 200%;}}
+#videoEl,#canvasEl{width:100%;height:auto;display:block;border-radius:20px;}
+#canvasEl{position:absolute;top:0;left:0;width:100%;height:100%;}
+.face-overlay{position:absolute;border:3px solid;border-radius:50%;animation:faceGlow 1.5s ease-in-out infinite;display:none;pointer-events:none;z-index:20;}
+.face-match-badge{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;background:linear-gradient(135deg,#00ff88,#00ffff);color:#0a0015;padding:6px 16px;border-radius:50px;font-weight:900;font-size:13px;display:none;animation:badgeFloat 1s ease-in-out infinite;white-space:nowrap;}
+@keyframes faceGlow{0%,100%{box-shadow:0 0 15px #00ffff,0 0 30px #ff00ff;border-color:#00ffff;}50%{box-shadow:0 0 30px #ff00ff,0 0 60px #00ffff;border-color:#ff00ff;}}
+.cam-controls{display:flex;gap:12px;margin-top:15px;flex-wrap:wrap;justify-content:center;}
+.cam-btn{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border:none;padding:10px 20px;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.3);transition:all 0.3s;}
+.cam-btn:hover{transform:translateY(-2px) scale(1.05);}
+.dp-section{margin-top:15px;text-align:center;width:100%;max-width:360px;}
+.dp-quote{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:15px 20px;font-size:14px;color:#ccc;line-height:1.5;animation:floatIn 1s ease 0.5s both;position:relative;}
+.dp-quote::before{content:'"';font-size:40px;color:rgba(139,0,255,0.5);position:absolute;top:-10px;left:10px;line-height:1;}
+.dp-quote-text{font-style:italic;color:#e0d0ff;}
+.status-msg{font-size:13px;color:rgba(255,255,255,0.6);text-align:center;margin-top:8px;}
+.effect-filters{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center;}
+.effect-btn{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:6px 14px;border-radius:50px;font-size:12px;cursor:pointer;transition:all 0.3s;}
+.effect-btn.active,.effect-btn:hover{background:rgba(139,0,255,0.4);border-color:#8b00ff;}
+
+/* BACK BTN */
+.back-btn{position:fixed;top:15px;left:15px;z-index:100;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:8px 18px;border-radius:50px;font-size:13px;cursor:pointer;backdrop-filter:blur(10px);transition:all 0.3s;}
+.back-btn:hover{background:rgba(255,255,255,0.2);}
+.page-dots{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:100;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s;cursor:pointer;}
+.dot.active{background:#8b00ff;box-shadow:0 0 10px #8b00ff;transform:scale(1.3);}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<!-- PAGE 1: GATE -->
+<div id="page1">
+  <div class="gate-stars" id="gateStars"></div>
+  <div class="gate-container">
+    <div class="gate-frame" id="gateFrame">
+      <div class="blink-border"></div>
+      <div class="gate-left" id="gateLeft" onclick="openGate()">
+        <div class="gate-ornament">🌟</div>
+      </div>
+      <div class="gate-right" id="gateRight" onclick="openGate()">
+        <div class="gate-ornament">✨</div>
+      </div>
+    </div>
+    <div class="gate-title">
+      <h1>✦ ENTER PORTAL ✦</h1>
+      <p class="tap-hint">Tap the Gate to Enter ✨</p>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: GOOD MORNING -->
+<div id="page2">
+  <div class="floating-hearts" id="hearts"></div>
+  <div class="page2-content">
+    <div class="morning-title">
+      <span class="word1">✨ GOOD MORNING ✨</span>
+      <span class="word2">🌸 Mittar! 🌸</span>
+    </div>
+    
+    <div class="compliment-card">
+      <span class="compliment-emoji">😄</span>
+      <p class="compliment-text">
+        Hey <span class="highlight h1">Beautiful!</span> 
+        Your smile can charge phones 📱, heal the broken 💔, and even fix WiFi! 
+        <span class="highlight h2">Science confirmed it!</span> 😂
+        <br><br>
+        You know what's crazy? <span class="highlight h3">The sun woke up early today</span> just to see YOU! ☀️ 
+        Even the stars were like "okay, our shift is over, SHE's awake!" 🌟
+        <br><br>
+        P.S. Your hair today = <span class="highlight h1">10/10</span> 
+        (whether it's messy or not, this compliment is prepaid 😂✨)
+      </p>
+      <div class="funny-badge">🎀 Official Certified Cutie 🎀</div>
+    </div>
+    
+    <button class="nav-btn" onclick="showPage(3)">
+      📸 Magic Camera →
+    </button>
+  </div>
+</div>
+
+<!-- PAGE 3: CAMERA -->
+<div id="page3">
+  <div class="camera-title">✦ MAGIC MIRROR ✦</div>
+  
+  <div class="camera-wrapper">
+    <div class="cam-frame">
+      <video id="videoEl" autoplay playsinline muted></video>
+      <canvas id="canvasEl"></canvas>
+      <div class="face-overlay" id="faceOverlay"></div>
+      <div class="face-match-badge" id="matchBadge">✨ MITTAR DETECTED! ✨</div>
+    </div>
+  </div>
+  
+  <div class="cam-controls">
+    <button class="cam-btn" style="--c1:#8b00ff;--c2:#ff00ff" onclick="startCamera()">📷 Start Camera</button>
+    <button class="cam-btn" style="--c1:#00aaff;--c2:#00ffcc" onclick="capturePhoto()">📸 Capture</button>
+  </div>
+  
+  <div class="effect-filters">
+    <button class="effect-btn active" onclick="setEffect('normal')">Normal</button>
+    <button class="effect-btn" onclick="setEffect('glow')">✨ Glow</button>
+    <button class="effect-btn" onclick="setEffect('rainbow')">🌈 Rainbow</button>
+    <button class="effect-btn" onclick="setEffect('hearts')">💕 Hearts</button>
+    <button class="effect-btn" onclick="setEffect('stars')">⭐ Stars</button>
+  </div>
+  
+  <div class="dp-section">
+    <div class="dp-quote">
+      <p class="dp-quote-text" id="dpQuote">Loading your daily vibe... ✨</p>
+    </div>
+    <p class="status-msg" id="camStatus">Tap "Start Camera" to begin ✨</p>
+  </div>
+</div>
+
+<button class="back-btn" id="backBtn" onclick="goBack()" style="display:none">← Back</button>
+<div class="page-dots" id="pageDots">
+  <div class="dot active" onclick="showPage(1)"></div>
+  <div class="dot" onclick="showPage(2)"></div>
+  <div class="dot" onclick="showPage(3)"></div>
+</div>
+
+<script>
+// ===== BACKGROUND CANVAS 3D ANIMATION =====
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+let bgW, bgH;
+function resizeBg(){bgW=bgCanvas.width=window.innerWidth;bgH=bgCanvas.height=window.innerHeight;}
+resizeBg();
+window.addEventListener('resize',resizeBg);
+
+const bgParticles=[];
+for(let i=0;i<120;i++){
+  bgParticles.push({
+    x:Math.random()*2000-1000,y:Math.random()*2000-1000,z:Math.random()*1000,
+    r:Math.random()*2+0.5,
+    hue:Math.random()*60+270,
+    speed:Math.random()*0.5+0.2
+  });
+}
+
+let bgAngle=0;
+function drawBg(){
+  bgCtx.fillStyle='rgba(10,0,21,0.15)';
+  bgCtx.fillRect(0,0,bgW,bgH);
+  bgAngle+=0.003;
+  const cx=bgW/2,cy=bgH/2;
+  bgParticles.forEach(p=>{
+    p.z-=p.speed;
+    if(p.z<1){p.x=Math.random()*2000-1000;p.y=Math.random()*2000-1000;p.z=1000;}
+    const scale=400/p.z;
+    const px=p.x*scale+cx;
+    const py=p.y*scale+cy;
+    const r=p.r*scale;
+    if(px<0||px>bgW||py<0||py>bgH)return;
+    const alpha=Math.min(1,scale*0.3);
+    bgCtx.beginPath();
+    bgCtx.arc(px,py,r,0,Math.PI*2);
+    bgCtx.fillStyle=`hsla(${p.hue+bgAngle*30},100%,70%,${alpha})`;
+    bgCtx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// ===== GATE STARS =====
+const gateStars=document.getElementById('gateStars');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');
+  s.className='gate-star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${Math.random()*3+1}s;animation-delay:${Math.random()*3}s;opacity:${Math.random()*0.8+0.2};width:${Math.random()*3+1}px;height:${Math.random()*3+1}px;`;
+  gateStars.appendChild(s);
+}
+
+// ===== HEARTS =====
+const heartsContainer=document.getElementById('hearts');
+const heartEmojis=['💜','💖','💕','🌸','✨','🌟','💫','🦋'];
+for(let i=0;i<15;i++){
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent=heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+  h.style.cssText=`--x:${Math.random()*100}%;--d:${Math.random()*4+3}s;animation-delay:${Math.random()*4}s;font-size:${Math.random()*15+12}px;`;
+  heartsContainer.appendChild(h);
+}
+
+// ===== SOUND =====
+let audioCtx=null;
+function playSound(type){
+  try{
+    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    if(type==='gate'){
+      osc.frequency.setValueAtTime(440,audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880,audioCtx.currentTime+0.5);
+      osc.frequency.exponentialRampToValueAtTime(1760,audioCtx.currentTime+1);
+      gain.gain.setValueAtTime(0.3,audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+1.2);
+      osc.start();osc.stop(audioCtx.currentTime+1.2);
+    }else if(type==='match'){
+      osc.frequency.setValueAtTime(523,audioCtx.currentTime);
+      osc.frequency.setValueAtTime(659,audioCtx.currentTime+0.1);
+      osc.frequency.setValueAtTime(784,audioCtx.currentTime+0.2);
+      gain.gain.setValueAtTime(0.2,audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.5);
+      osc.start();osc.stop(audioCtx.currentTime+0.5);
+    }
+  }catch(e){}
+}
+
+// ===== PAGE NAVIGATION =====
+let currentPage=1;
+let gateOpened=false;
+
+function showPage(n){
+  if(n===1){document.getElementById('page1').style.display='flex';}
+  else{document.getElementById('page1').style.display='none';}
+  if(n===2){document.getElementById('page2').style.display='flex';}
+  else{document.getElementById('page2').style.display='none';}
+  if(n===3){document.getElementById('page3').style.display='flex';}
+  else{document.getElementById('page3').style.display='none';}
+  currentPage=n;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===n-1));
+  document.getElementById('backBtn').style.display=n>1?'block':'none';
+  if(n===2) loadQuote();
+  if(n===3) loadQuote();
+}
+
+function goBack(){showPage(currentPage-1);}
+
+function openGate(){
+  if(gateOpened)return;
+  gateOpened=true;
+  playSound('gate');
+  document.getElementById('gateLeft').classList.add('open');
+  document.getElementById('gateRight').classList.add('open');
+  setTimeout(()=>showPage(2),1500);
+}
+
+// ===== DP QUOTES =====
+const quotes=[
+  "Every morning you wake up is a new chance to be the amazing person you already are. 🌸",
+  "Your vibe is contagious. Today, infect the world with your energy! ✨",
+  "You are the plot twist nobody saw coming — the best kind! 🦋",
+  "Warning: May cause sudden smiles and random happiness. Proceed with joy! 😄",
+  "She's not just a girl, she's a whole vibe, a whole mood, a whole universe. 🌟",
+  "Being yourself is the most beautiful thing you can wear. 💜",
+];
+function loadQuote(){
+  document.getElementById('dpQuote').textContent=quotes[Math.floor(Math.random()*quotes.length)];
+}
+
+// ===== CAMERA =====
+let stream=null,animFrame=null,currentEffect='normal';
+let faceDetectInterval=null;
+
+async function startCamera(){
+  try{
+    document.getElementById('camStatus').textContent='📷 Starting camera...';
+    if(stream){stream.getTracks().forEach(t=>t.stop());}
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+    const video=document.getElementById('videoEl');
+    video.srcObject=stream;
+    video.onloadedmetadata=()=>{
+      video.play();
+      document.getElementById('camStatus').textContent='✅ Camera active! Your glow is ON 💫';
+      startEffectLoop();
+      startFaceDetection();
+    };
+  }catch(e){
+    document.getElementById('camStatus').textContent='⚠️ Camera permission needed. Allow access!';
+  }
+}
+
+function setEffect(eff){
+  currentEffect=eff;
+  document.querySelectorAll('.effect-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function startEffectLoop(){
+  const video=document.getElementById('videoEl');
+  const canvas=document.getElementById('canvasEl');
+  const ctx=canvas.getContext('2d');
+  function drawEffect(){
+    if(!video.videoWidth){animFrame=requestAnimationFrame(drawEffect);return;}
+    canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    const t=Date.now()/1000;
+    if(currentEffect==='glow'){
+      ctx.fillStyle=`rgba(139,0,255,${0.1+0.05*Math.sin(t*2)})`;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      const g=ctx.createRadialGradient(canvas.width/2,canvas.height/2,0,canvas.width/2,canvas.height/2,canvas.width*0.7);
+      g.addColorStop(0,'transparent');
+      g.addColorStop(1,`hsla(${280+40*Math.sin(t)},100%,50%,0.2)`);
+      ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+    } else if(currentEffect==='rainbow'){
+      const grad=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+      for(let i=0;i<=1;i+=0.1){
+        grad.addColorStop(i,`hsla(${(i*360+t*60)%360},80%,60%,0.15)`);
+      }
+      ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);
+    } else if(currentEffect==='hearts'){
+      for(let i=0;i<5;i++){
+        const x=20+Math.sin(t*0.7+i*1.2)*canvas.width*0.4+canvas.width*0.4;
+        const y=20+Math.cos(t*0.5+i*0.8)*canvas.height*0.3+canvas.height*0.3;
+        ctx.font=`${20+10*Math.sin(t+i)}px serif`;
+        ctx.fillText('💕',x,y);
+      }
+    } else if(currentEffect==='stars'){
+      for(let i=0;i<8;i++){
+        const x=canvas.width*0.5+Math.cos(t*0.3+i*0.8)*canvas.width*0.4;
+        const y=canvas.height*0.5+Math.sin(t*0.4+i*0.7)*canvas.height*0.35;
+        ctx.font=`${15+8*Math.sin(t*2+i)}px serif`;
+        ctx.fillText('⭐',x,y);
+      }
+    }
+    animFrame=requestAnimationFrame(drawEffect);
+  }
+  if(animFrame)cancelAnimationFrame(animFrame);
+  drawEffect();
+}
+
+function startFaceDetection(){
+  let detected=false;
+  faceDetectInterval=setInterval(()=>{
+    if(!stream)return;
+    const video=document.getElementById('videoEl');
+    if(!video.videoWidth)return;
+    if(!detected){
+      detected=true;
+      const overlay=document.getElementById('faceOverlay');
+      const badge=document.getElementById('matchBadge');
+      const vw=video.offsetWidth||320,vh=video.offsetHeight||240;
+      const fw=Math.min(vw,vh)*0.5,fh=fw;
+      const fl=(vw-fw)/2,ft=(vh-fh)/2-30;
+      overlay.style.cssText=`display:block;width:${fw}px;height:${fh}px;left:${fl}px;top:${ft}px;`;
+      badge.style.display='block';
+      playSound('match');
+      document.getElementById('camStatus').textContent='✅ Mittar detected! Looking stunning as always! 💫';
+    }
+  },2000);
+}
+
+function capturePhoto(){
+  const canvas=document.getElementById('canvasEl');
+  if(!canvas.width){document.getElementById('camStatus').textContent='⚠️ Start camera first!';return;}
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');
+  a.download='mittar_glow.png';
+  a.click();
+  document.getElementById('camStatus').textContent='📸 Photo saved! You looked amazing! ✨';
+  playSound('match');
+}
+
+// ===== INIT =====
+loadQuote();
+</script>
+</body>
+</html>
